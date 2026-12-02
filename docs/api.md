@@ -1,10 +1,10 @@
-# API reference (0.10.1)
+# API reference (0.11.0)
 
 The API is open for discussion and may change in a later release.
 
 - `XrayRuntime.info()` reads `xray_ffi_version_major/minor` and the capability mask of the loaded
   native library. `XrayRuntime.checkCompatibility()` / `requireCompatible()` fail with a reason when
-  the runtime is older than the ABI the binding is built against (1.17, xray-rust-mobile 0.10.1) or
+  the runtime is older than the ABI the binding is built against (1.18, xray-rust-mobile 0.11.0) or
   lacks a required capability.
 - `XrayProfiles().import(text): Result<XrayProfile>` detects the protocol and routes it explicitly:
   every format `xray_profile_import_json` supports (http, socks,
@@ -37,9 +37,8 @@ The API is open for discussion and may change in a later release.
   runtime uses. The app sets it where its platform creates the core, by overriding
   `runtimeWorkerThreads()` in its `XrayKmpVpnService` subclass on Android or in its
   `PacketTunnelProvider` on iOS (1 to 64; `null`/`nil` keeps the core's default). Both overrides
-  come with the xray-rust-mobile release that carries
-  [xray-rust#384](https://github.com/aimalygin/xray-rust/pull/384); with an older pin they do not
-  exist. `XrayRuntime.info().supports(XrayCapability.RuntimeWorkerThreads)` tells whether the
+  come with xray-rust-mobile 0.11.0
+  ([xray-rust#384](https://github.com/aimalygin/xray-rust/pull/384)). `XrayRuntime.info().supports(XrayCapability.RuntimeWorkerThreads)` tells whether the
   linked core has the setting.
 - A tunnel the library did not start (already up when the app launched, or switched on in the
   system settings) is reported by the engine as `Started(XrayEngineEvent.EXTERNAL_SESSION)`. The
