@@ -1,10 +1,10 @@
-# API reference (0.10.1)
+# API reference (0.11.0)
 
 The API is open for discussion and may change in a later release.
 
 - `XrayRuntime.info()` reads `xray_ffi_version_major/minor` and the capability mask of the loaded
   native library. `XrayRuntime.checkCompatibility()` / `requireCompatible()` fail with a reason when
-  the runtime is older than the ABI the binding is built against (1.17, xray-rust-mobile 0.10.1) or
+  the runtime is older than the ABI the binding is built against (1.18, xray-rust-mobile 0.11.0) or
   lacks a required capability.
 - `XrayProfiles().import(text): Result<XrayProfile>` detects the protocol and routes it explicitly:
   every format `xray_profile_import_json` supports (http, socks,
@@ -33,6 +33,13 @@ The API is open for discussion and may change in a later release.
   policy; `ConfigRejected` (the core refused the config) skips the retries of that same config and
   goes straight to the fallback or to `Failed`; `PermissionRequired` (no VPN consent on Android)
   ends the start at once.
+- Runtime worker threads (ABI 1.18): the library does not choose how many threads the core's
+  runtime uses. The app sets it where its platform creates the core, by overriding
+  `runtimeWorkerThreads()` in its `XrayKmpVpnService` subclass on Android or in its
+  `PacketTunnelProvider` on iOS (1 to 64; `null`/`nil` keeps the core's default). Both overrides
+  come with xray-rust-mobile 0.11.0
+  ([xray-rust#384](https://github.com/aimalygin/xray-rust/pull/384)). `XrayRuntime.info().supports(XrayCapability.RuntimeWorkerThreads)` tells whether the
+  linked core has the setting.
 - A tunnel the library did not start (already up when the app launched, or switched on in the
   system settings) is reported by the engine as `Started(XrayEngineEvent.EXTERNAL_SESSION)`. The
   controller adopts it: the state becomes `Connected(protocol = null)` and `stop()` works. It has
@@ -51,5 +58,6 @@ the `VLESS_PROFILE_IMPORT` capability. This library does not use that path yet. 
 `XrayProtocol.Vless` to it would change which parser reads a link (the SDK documents that the core
 importer and the platform parsers can disagree on the same link) and leave `vlessImporter`,
 `XrayLinkImporter` and `XrayImportException.Reason.NoPlatformImporter` without a job, so it is left
-for a later release together with a decision on that API. `XrayCapability` lists the bits up to
-ABI 1.15; the two that ABI 1.16 and 1.17 add (`TUN_MTU`, `VLESS_PROFILE_IMPORT`) are not in it yet.
+for a later release together with a decision on that API. `XrayCapability` lists every bit up to
+ABI 1.18, including `TUN_MTU` (1.16), `VLESS_PROFILE_IMPORT` (1.17) and `RUNTIME_WORKER_THREADS`
+(1.18).
