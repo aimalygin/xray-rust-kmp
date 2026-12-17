@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "io.github.aimalygin"
-version = "0.11.0"
+version = "0.12.0"
 
 val mobileEnv: Provider<Map<String, String>> = providers
     .fileContents(isolated.rootProject.projectDirectory.file("release/mobile.env"))

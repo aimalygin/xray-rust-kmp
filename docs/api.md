@@ -1,11 +1,15 @@
-# API reference (0.11.0)
+# API reference (0.12.0)
 
 The API is open for discussion and may change in a later release.
 
 - `XrayRuntime.info()` reads `xray_ffi_version_major/minor` and the capability mask of the loaded
   native library. `XrayRuntime.checkCompatibility()` / `requireCompatible()` fail with a reason when
-  the runtime is older than the ABI the binding is built against (1.18, xray-rust-mobile 0.11.0) or
+  the runtime is older than the ABI the binding is built against (1.19, xray-rust-mobile 0.12.0) or
   lacks a required capability.
+- ABI 1.19 appends five fields to `XrayTunStats` without adding a capability bit. They count
+  loop turns, stack polls, file descriptor reads, reads that would block and file descriptor
+  writes. The Swift and Kotlin SDKs expose these counters. The shared KMP API can check the
+  `TunStats` capability but does not read the counters.
 - `XrayProfiles().import(text): Result<XrayProfile>` detects the protocol and routes it explicitly:
   every format `xray_profile_import_json` supports (http, socks,
   trojan, shadowsocks2022, vmess, hysteria2, wireguard) goes through the core; VLESS goes through a
@@ -59,5 +63,5 @@ the `VLESS_PROFILE_IMPORT` capability. This library does not use that path yet. 
 importer and the platform parsers can disagree on the same link) and leave `vlessImporter`,
 `XrayLinkImporter` and `XrayImportException.Reason.NoPlatformImporter` without a job, so it is left
 for a later release together with a decision on that API. `XrayCapability` lists every bit up to
-ABI 1.18, including `TUN_MTU` (1.16), `VLESS_PROFILE_IMPORT` (1.17) and `RUNTIME_WORKER_THREADS`
+ABI 1.19, including `TUN_MTU` (1.16), `VLESS_PROFILE_IMPORT` (1.17) and `RUNTIME_WORKER_THREADS`
 (1.18).
