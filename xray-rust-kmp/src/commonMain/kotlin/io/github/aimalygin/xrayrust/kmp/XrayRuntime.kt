@@ -42,6 +42,7 @@ public enum class XrayCapability(public val bit: Int) {
     TunMtu(29),
     VlessProfileImport(30),
     RuntimeWorkerThreads(31),
+    NetworkChange(32),
     ;
 
     public val mask: Long get() = 1L shl bit
