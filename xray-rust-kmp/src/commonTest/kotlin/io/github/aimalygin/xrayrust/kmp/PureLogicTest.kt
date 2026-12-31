@@ -136,6 +136,13 @@ class XrayRuntimeTest {
     }
 
     @Test
+    fun abi120BitMatchesHeader() {
+        assertEquals(0x1_0000_0000L, XrayCapability.NetworkChange.mask)
+        val info = XrayRuntimeInfo(XrayAbiVersion(1, 20), (1L shl 18) or (1L shl 32))
+        assertEquals(setOf(XrayCapability.ProfileImport, XrayCapability.NetworkChange), info.capabilities)
+    }
+
+    @Test
     fun fallbackConfigDropsOnlyRouting() {
         val stripped = configWithoutRouting("""{"outbounds":[{"tag":"proxy"}],"routing":{"rules":[]}}""")
         assertEquals("""{"outbounds":[{"tag":"proxy"}]}""", stripped)

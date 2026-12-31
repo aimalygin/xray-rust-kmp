@@ -31,6 +31,8 @@ correct with it.
 Network changes: `XrayVpnService` 0.10.0 can rebind the tunnel's carrier on its own when the
 network changes ([xray-rust#214](https://github.com/aimalygin/xray-rust/pull/214); opt-in through
 `networkChangeRebindEnabled()`, which needs `ACCESS_NETWORK_STATE` in the app manifest).
+Since 0.13.0 (ABI 1.20) it then also retires the pooled connections and cached DNS answers of the
+old network.
 `XrayKmpVpnService` does not opt in, because the rebind has not been tested through this library
 on a device across a Wi-Fi/cellular change. So
 `AndroidTunnelEngine` reports no rebind, and `restartOnNetworkChange = true` restarts every

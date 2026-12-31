@@ -8,8 +8,8 @@ an AAR for Android and an XCFramework plus Swift package for iOS. This library s
 gives Kotlin Multiplatform apps a single API for both, so the tunnel logic lives in shared code.
 
 > [!NOTE]
-> **Early API.** Version 0.12.0 targets xray-rust-mobile 0.12.0 and xray-rust core 0.12.0
-> (C ABI 1.19). Build the KMP library from the GitHub tag `v0.12.0` (see
+> **Early API.** Version 0.13.0 targets xray-rust-mobile 0.13.0 and xray-rust core 0.13.0
+> (C ABI 1.20). Build the KMP library from the GitHub tag `v0.13.0` (see
 > [Use it in your project](#use-it-in-your-project)). The API is open for discussion and may
 > change in a later release. The library has not been run on a real device yet. It started as
 > step 1 of [xray-rust#197](https://github.com/aimalygin/xray-rust/issues/197).
@@ -72,7 +72,7 @@ Kotlin runs only in the app.
 | Stay connected when the network changes (Hysteria2, WireGuard) | ⚠️ see below | ✅ |
 | Run on a real device | not tested yet | not tested yet |
 
-The following SDK features remain outside the shared KMP API in 0.12.0.
+The following SDK features remain outside the shared KMP API in 0.13.0.
 
 - **TUN counters.** ABI 1.19 adds five counters to `XrayTunStats`. The native SDKs expose
   them. The shared API has no TUN statistics reader. See [the API reference](docs/api.md).
@@ -83,9 +83,10 @@ The following SDK features remain outside the shared KMP API in 0.12.0.
   the core changes which parser reads a link (the SDK documents that the two can disagree on the
   same link) and leaves the `vlessImporter` parameter without a job, so it waits for a later
   release. Details are in [docs/api.md](docs/api.md#vless).
-- **Network-change rebind on Android.** `XrayVpnService` 0.10.0 can rebind on its own when the
-  network changes ([xray-rust#214](https://github.com/aimalygin/xray-rust/pull/214), opt-in through
-  `networkChangeRebindEnabled()`), but `XrayKmpVpnService` does not opt in: that needs a test on a
+- **Network changes on Android.** `XrayVpnService` can report a network change to the core on its
+  own ([xray-rust#214](https://github.com/aimalygin/xray-rust/pull/214), opt-in through
+  `networkChangeRebindEnabled()`). Since 0.13.0 that one report also drops the pooled connections
+  and DNS answers of the old network. But `XrayKmpVpnService` does not opt in: that needs a test on a
   device across a Wi-Fi/cellular change. Until then `AndroidTunnelEngine` reports no rebind.
   Details are in [docs/android.md](docs/android.md).
 - **Start replacement on Android.** `XrayVpnService` 0.10.0 can replace a start in flight and
@@ -100,7 +101,7 @@ The library is not published to Maven Central or any other Maven repository. Bui
 checkout of the release tag, as the samples in this repository do.
 
 ```sh
-git clone --branch v0.12.0 https://github.com/aimalygin/xray-rust-kmp.git
+git clone --branch v0.13.0 https://github.com/aimalygin/xray-rust-kmp.git
 ```
 
 **Gradle (Android and shared Kotlin).** Include the checkout as a
@@ -115,16 +116,16 @@ includeBuild("../xray-rust-kmp")
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.aimalygin:xray-rust-kmp:0.12.0")
+            implementation("io.github.aimalygin:xray-rust-kmp:0.13.0")
         }
     }
 }
 ```
 
 The included build needs network access on its first run: it fetches the pinned xray-rust-mobile
-AAR from Maven Central and the XCFramework and C header from the xray-rust-mobile 0.12.0 release,
+AAR from Maven Central and the XCFramework and C header from the xray-rust-mobile 0.13.0 release,
 and checks each against [`release/mobile.env`](release/mobile.env). Your build must also resolve
-`io.github.aimalygin:xray-rust-mobile:0.12.0` from Maven Central, since the library depends on it.
+`io.github.aimalygin:xray-rust-mobile:0.13.0` from Maven Central, since the library depends on it.
 This setup was checked with the same Kotlin (2.4.21) and Android Gradle plugin (9.5.1) versions as
 this repository ([`gradle/libs.versions.toml`](gradle/libs.versions.toml)), compiling for Android
 and linking iOS frameworks for both targets.
@@ -134,7 +135,7 @@ embedded in it, linked into that framework like any Kotlin dependency. An app ca
 library's own framework, `XrayRustKmp`, built and embedded from Xcode with
 `./gradlew :xray-rust-kmp:embedAndSignAppleFrameworkForXcode`, as
 [`samples/ios/project.yml`](samples/ios/project.yml) does. Either way, add the Swift package
-`https://github.com/aimalygin/xray-rust-mobile` at exactly `0.12.0`: the Network Extension uses its
+`https://github.com/aimalygin/xray-rust-mobile` at exactly `0.13.0`: the Network Extension uses its
 `XrayAppleTunnel` product, the app its pure-Swift `XrayAppleShared` (keychain config store, VLESS
 importer). [docs/ios.md](docs/ios.md) explains the split.
 
@@ -190,7 +191,7 @@ against it.
 
 | Path | What it is |
 |---|---|
-| `xray-rust-kmp/` | The library, `io.github.aimalygin:xray-rust-kmp:0.12.0` (Android, `iosArm64`, `iosSimulatorArm64`) |
+| `xray-rust-kmp/` | The library, `io.github.aimalygin:xray-rust-kmp:0.13.0` (Android, `iosArm64`, `iosSimulatorArm64`) |
 | `samples/android/`, `samples/ios/` | Minimal sample apps |
 | `release/mobile.env` | The pinned xray-rust-mobile release |
 | `docs/` | [API reference](docs/api.md), [Android notes](docs/android.md), [iOS notes](docs/ios.md) |
